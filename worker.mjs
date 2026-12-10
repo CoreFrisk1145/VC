@@ -6,7 +6,8 @@ main{position:relative;height:100vh;height:100dvh;overflow:hidden}canvas{positio
 .ui{position:absolute;inset:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:flex;flex-direction:column;pointer-events:none}
 header,.line,.controls{display:flex;align-items:center;justify-content:space-between}header{border-bottom:1px solid #53764a;padding-bottom:7px;letter-spacing:.14em}h1{font-size:16px;margin:0}button{pointer-events:auto;touch-action:none;color:inherit;background:transparent;border:1px solid #62845a;border-radius:2px;font:inherit;cursor:pointer}
 #full{border:0;min-width:44px;height:40px}#hud{padding-top:10px;white-space:pre;font-size:13px;font-variant-numeric:tabular-nums}.bottom{margin-top:auto}.line{align-items:flex-end;gap:8px}#log{pointer-events:auto;overflow-y:auto;max-height:3.1em;touch-action:pan-y;color:#97c78a;font-size:12px}#msg{font-size:14px;margin:5px 0}#start{padding:8px 12px;white-space:nowrap}.controls{margin-top:12px}.pair{display:flex;gap:8px}.pad{width:clamp(52px,16vw,76px);height:clamp(54px,8dvh,76px);font-size:26px}.thrust{width:clamp(86px,26vw,120px);font-size:17px}.held{background:#b6f6a1;color:#08110e}button:focus-visible{outline:2px solid white}
-</style><main><canvas aria-label="月球着陆飞行画面"></canvas><div class="ui"><header><h1>◒ 月港 / 下降终端</h1><button id="full" hidden>全屏 ⛶</button></header><div id="hud"></div><div class="bottom"><div class="line"><div><div id="log" aria-label="着陆速度记录"></div><div id="msg" role="status"></div></div><button id="start">开始下降</button></div><div class="controls"><div class="pair"><button class="pad" data-key="ArrowLeft" aria-label="向左">◀</button><button class="pad" data-key="ArrowRight" aria-label="向右">▶</button></div><button class="pad thrust" data-key="ArrowUp">↑ 推力</button></div></div></div></main>
+.pad{display:grid;place-items:center}.pad::before{content:"";width:18px;height:18px;border:solid currentColor;border-width:0 0 3px 3px;transform:rotate(45deg);pointer-events:none}.pad[data-key="ArrowRight"]::before{transform:rotate(225deg)}.pad.thrust::before{width:24px;height:28px;border:0;background:currentColor;clip-path:polygon(50% 0,90% 52%,68% 45%,68% 75%,52% 100%,32% 75%,32% 45%,10% 52%)}.controls{pointer-events:auto;touch-action:none}
+</style><main><canvas aria-label="月球着陆飞行画面"></canvas><div class="ui"><header><h1>◒ 月港 / 下降终端</h1><button id="full" hidden>全屏 ⛶</button></header><div id="hud"></div><div class="bottom"><div class="line"><div><div id="log" aria-label="着陆速度记录"></div><div id="msg" role="status"></div></div><button id="start">开始下降</button></div><div class="controls"><div class="pair"><button class="pad" data-key="ArrowLeft" aria-label="向左"></button><button class="pad" data-key="ArrowRight" aria-label="向右"></button></div><button class="pad thrust" data-key="ArrowUp" aria-label="推力"></button></div></div></div></main>
 <script>
 const el=id=>document.getElementById(id);
 const canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d');
@@ -70,6 +71,10 @@ function frame(t){
   }
  }
  render();requestAnimationFrame(frame)
+}
+const panel=document.querySelector('.controls');
+for(const type of ['touchstart','touchmove','touchend']){
+ panel.addEventListener(type,e=>{if(e.cancelable)e.preventDefault()},{passive:false});
 }
 for(const b of controls){
  b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);if(state==='flight')fingers.set(e.pointerId,b.dataset.key)};
